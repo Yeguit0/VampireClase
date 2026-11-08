@@ -1,24 +1,26 @@
 using UnityEngine;
 using System.Collections;
+using System.Collections.Generic;
 
 public class Coñazo : MonoBehaviour
 {
     [SerializeField] float damage = 10f;
     [SerializeField] float tiempo = 0.5f;
-    [SerializeField] Vector2 range = new Vector2(10f,10f);
+    [SerializeField] Vector2 range = new Vector2(10f, 10f);
     [SerializeField] LayerMask enemyLayer;
-    [SerializeField] PlayerController playerController;
+    [SerializeField] YeyoController playerController;
+
 
     bool isAtacking = false;
-    
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    Vector2 attackPosition;
+    Vector2 attackDirection;
+
     void Start()
     {
-        playerController = GetComponent<PlayerController>();
+        playerController = GetComponent<YeyoController>();
         StartCoroutine(Autoataque());
     }
 
-    // Update is called once per frame
     void Update()
     {
 
@@ -26,22 +28,18 @@ public class Coñazo : MonoBehaviour
 
     public void Attack()
     {
-        Collider2D[] hit = Physics2D.OverlapBoxAll(transform.position + (Vector3)playerController.direccion, range, 0f, enemyLayer);
+        attackDirection = playerController.direccion;
         isAtacking = true;
-        StartCoroutine(Atacada());
 
-        for(int i = 0; i < hit.Length; i++)
-        {
-            hit[i].GetComponent<GreenSlime>().Damage(damage);
-        }
+        StartCoroutine(Atacada());
     }
 
     private void OnDrawGizmos()
     {
-        if(isAtacking) 
+        if (isAtacking)
         {
             Gizmos.color = Color.yellow;
-            Gizmos.DrawWireCube(transform.position + (Vector3)playerController.direccion, range);
+            Gizmos.DrawWireCube(transform.position + new Vector3(attackDirection.x, 0f, 0f), range);
         }
     }
 
@@ -53,8 +51,31 @@ public class Coñazo : MonoBehaviour
 
     IEnumerator Atacada()
     {
-        yield return new WaitForSeconds(tiempo);
-        isAtacking=false;
+        HashSet<GreenSlime> enemigosGolpeados = new HashSet<GreenSlime>();
+
+        float timer = 0f;
+
+        while (timer < tiempo)
+        {
+            Vector2 attackPosition = transform.position + new Vector3(attackDirection.x, 0f, 0f);
+
+            Collider2D[] hit = Physics2D.OverlapBoxAll(attackPosition, range, 0f, enemyLayer);
+
+            for (int i = 0; i < hit.Length; i++)
+            {
+                GreenSlime enemy = hit[i].GetComponent<GreenSlime>();
+
+                if (enemy != null && enemigosGolpeados.Add(enemy))
+                {
+                    enemy.Damage(damage);
+                }
+            }
+
+            timer += Time.deltaTime;
+            yield return null;
+        }
+
+        isAtacking = false;
         StartCoroutine(Autoataque());
     }
 }

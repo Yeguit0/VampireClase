@@ -30,7 +30,6 @@ public class PlayerController : MonoBehaviour
     public GameObject slash;
 
     public SpriteRenderer sr;
-    public Transform transform;
     public LayerMask targetLayer;
 
     public Animator animator;
@@ -41,6 +40,7 @@ public class PlayerController : MonoBehaviour
     public Slider sliderVida;
     public TextMeshProUGUI coinsText;
     public TextMeshProUGUI shieldText;
+    [SerializeField] Image barraVida;
 
 
 
@@ -58,7 +58,6 @@ public class PlayerController : MonoBehaviour
         isDead = false;
         canAttack = true;
         sr = GetComponent<SpriteRenderer>();
-        transform = GetComponent<Transform>();
         animator = GetComponent<Animator>();
         rb = GetComponent<Rigidbody2D>();
         vida = 100;
@@ -70,7 +69,8 @@ public class PlayerController : MonoBehaviour
     }
     void Update()
     {
-        
+        UpdateHealthBar();
+
         coinsText.text = coins.ToString();
 
         animator.SetFloat("Speed", moveInput.magnitude);
@@ -129,6 +129,11 @@ public class PlayerController : MonoBehaviour
             flip.x = -1;
             transform.localScale = flip;
         }
+    }
+
+    public void UpdateHealthBar()
+    {
+        barraVida.fillAmount = vida / vidaMax;
     }
 
     public void OnMove(InputAction.CallbackContext context)

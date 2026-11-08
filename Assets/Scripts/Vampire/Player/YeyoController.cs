@@ -14,19 +14,12 @@ public class YeyoController : MonoBehaviour
     public int coins = 0;
     public float enemyDam = 10f;
     public float speed = 5f;
-    public float speedMax = 5f;
-    public float jumpForce = 10f;
-    public bool isGrounded = false;
     public bool canMove = true;
-    public bool canJump = true;
     public bool isDead = false;
 
     public Vector2 direccion = new Vector2(1, 0);
 
     public Animator animator;
-
-    public SpriteRenderer sr;
-    public Transform transform;
 
     private Vector2 moveInput;
 
@@ -35,12 +28,45 @@ public class YeyoController : MonoBehaviour
     public TextMeshProUGUI shieldText;
     void Start()
     {
-        
+        animator = GetComponent<Animator>();
+        rb = GetComponent<Rigidbody2D>();
     }
 
     // Update is called once per frame
     void Update()
     {
-        
+        animator.SetFloat("X", rb.linearVelocity.x);
+        animator.SetFloat("Y", rb.linearVelocity.y);
+    }
+
+    private void FixedUpdate()
+    {
+        Vector2 movement = moveInput * speed;
+        rb.linearVelocity = movement;
+
+        if (rb.linearVelocity.x > 0.1f)
+        {
+            direccion = Vector2.right;
+        }
+        else if (rb.linearVelocity.x < -0.1f)
+        {
+            direccion = Vector2.left;
+        }
+        else if (rb.linearVelocity.y > 0.1f)
+        {
+            direccion = Vector2.up;
+        }
+        else if (rb.linearVelocity.y < -0.1f)
+        {
+            direccion = Vector2.down;
+        }
+    }
+
+    public void OnMove(InputAction.CallbackContext context)
+    {
+        if (canMove)
+        {
+            moveInput = context.ReadValue<Vector2>();
+        }
     }
 }
