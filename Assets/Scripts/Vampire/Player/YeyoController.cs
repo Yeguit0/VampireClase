@@ -23,13 +23,15 @@ public class YeyoController : MonoBehaviour
 
     private Vector2 moveInput;
 
-    public Slider sliderVida;
+    public Image barraVida;
     public TextMeshProUGUI coinsText;
     public TextMeshProUGUI shieldText;
     void Start()
     {
         animator = GetComponent<Animator>();
         rb = GetComponent<Rigidbody2D>();
+
+        vida = vidaMax;
     }
 
     // Update is called once per frame
@@ -37,6 +39,19 @@ public class YeyoController : MonoBehaviour
     {
         animator.SetFloat("X", rb.linearVelocity.x);
         animator.SetFloat("Y", rb.linearVelocity.y);
+
+        barraVida.fillAmount = vida / vidaMax;
+
+        if(vida > vidaMax)
+        {
+            vida = vidaMax;
+        }
+
+        if(vida < 0)
+        {
+            canMove = false;
+        }
+
     }
 
     private void FixedUpdate()
