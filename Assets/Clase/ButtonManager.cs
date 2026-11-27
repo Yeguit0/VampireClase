@@ -5,6 +5,7 @@ using UnityEngine.UI;
 public class ButtonManager : MonoBehaviour
 {
     public LevelUpButtons levelUp;
+    public XpManager xpManager;
     public GameObject panelLevelUp;
 
 
@@ -26,13 +27,15 @@ public class ButtonManager : MonoBehaviour
     public void SubirNivelBase()
     {
         //ataqueBase.enabled = true;
-        panelLevelUp.SetActive(false);
+        //panelLevelUp.SetActive(false);
+        xpManager.isLevelUp = false;
     }
 
     public void SubirNivelArea()
     {
         //ataqueArea.enabled = true;
-        panelLevelUp.SetActive(false);
+       // panelLevelUp.SetActive(false);
+        xpManager.isLevelUp = false;
         //ataqueArea.activated = true;
     }
 }

@@ -17,6 +17,12 @@ public class YeyoController : MonoBehaviour
     public bool canMove = true;
     public bool isDead = false;
 
+    [Header("XP")]
+    public float xpDetectionRadius = 3f;
+    public float xpAttractionSpeed = 5f;
+
+    public LayerMask xpLayer;
+
     public Vector2 direccion = new Vector2(1, 0);
 
     public Animator animator;
@@ -39,6 +45,13 @@ public class YeyoController : MonoBehaviour
     {
         animator.SetFloat("X", rb.linearVelocity.x);
         animator.SetFloat("Y", rb.linearVelocity.y);
+
+        if(!canMove)
+        {
+            speed = 0;
+        }
+
+        AttractXP();
 
         barraVida.fillAmount = vida / vidaMax;
 
@@ -83,5 +96,58 @@ public class YeyoController : MonoBehaviour
         {
             moveInput = context.ReadValue<Vector2>();
         }
+    }
+
+    public void Hurt(float damage)
+    {
+        if (shield > 0)
+        {
+            shield -= damage;
+            if (shield < 0)
+            {
+                shield = 0;
+            }
+        }
+        else
+        {
+            vida -= damage;
+            if (vida <= 0)
+            {
+                vida = 0;
+                isDead = true;
+                canMove = false;
+                animator.SetBool("isDead", true);
+            }
+        }
+    }
+
+    public void Heal(float amount)
+    {
+        vida += amount;
+
+        if (vida > vidaMax)
+        {
+            vida = vidaMax;
+        }
+    }
+
+    void AttractXP()
+    {
+        Collider2D[] xpObjects = Physics2D.OverlapCircleAll(
+            transform.position,
+            xpDetectionRadius,
+            xpLayer
+        );
+
+        foreach (Collider2D xp in xpObjects)
+        {
+            xp.transform.position = Vector2.Lerp(xp.transform.position, transform.position, xpAttractionSpeed * Time.deltaTime);
+        }
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(transform.position, xpDetectionRadius);
     }
 }

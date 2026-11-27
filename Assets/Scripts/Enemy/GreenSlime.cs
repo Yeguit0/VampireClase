@@ -12,12 +12,12 @@ public class GreenSlime : MonoBehaviour
     public Animator animator;
     public float moveSpeed = 1f;
     public LayerMask layer;
-    public PlayerController playerController;
+    public YeyoController playerController;
     private Rigidbody2D rb;
     private SpriteRenderer sr;
 
 
-    public float damage = 2;
+    public float damage = 2; 
     public float vida = 10;
     public bool canMove = true;
     
@@ -63,9 +63,8 @@ public class GreenSlime : MonoBehaviour
     {
         if (collision.gameObject.CompareTag("Player"))
         {
-            playerController = collision.gameObject.GetComponent<PlayerController>();
-
-            playerController.StartCoroutine(playerController.Hurt(damage));
+            playerController = collision.gameObject.GetComponent<YeyoController>();
+            playerController.Hurt(damage);
             Debug.Log("Vida del jugador: " + playerController.vida);
         }
     }
